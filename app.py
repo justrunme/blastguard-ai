@@ -27,7 +27,11 @@ RELEASE_TEXT = {
 }
 SEV = {"critical": "🟥", "high": "🟧", "medium": "🟨", "info": "🟦"}
 
-st.set_page_config(page_title="BlastGuard AI", page_icon="🛡️", layout="wide")
+st.set_page_config(
+    page_title="BlastGuard AI — Kubernetes Security Remediation by Andrey Lesnikov",
+    page_icon="🛡️",
+    layout="wide",
+)
 st.markdown("""<style>
 .bg-hero h1{font-size:2.3rem;margin-bottom:0}
 .bg-hero p{color:#8b949e;margin-top:.2rem}
@@ -67,9 +71,16 @@ def badge(status: str) -> str:
     return f'<span class="bg-badge" style="background:{COLORS.get(status, "#666")}">{status}</span>'
 
 
-st.markdown('<div class="bg-hero"><h1>🛡️ BlastGuard AI</h1><p>Autonomous Kubernetes security remediation: '
-            'deterministic checks find the risk, NVIDIA Nemotron proposes the fix, independent verifiers '
-            'decide whether it ships. An intent gate flags patches that are secure but change what the app does.</p></div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="bg-hero"><h1>🛡️ BlastGuard AI</h1>'
+    "<p>BlastGuard AI is autonomous Kubernetes security remediation: deterministic checks find the risk, "
+    "NVIDIA Nemotron proposes the fix, and independent verifiers decide whether it ships. "
+    "Built by Andrey Lesnikov for the Nebius x NVIDIA hackathon; open source. "
+    '<a href="https://devpost.com/software/blastguard-ai-ai-that-can-refuse-with-proof">Devpost</a> · '
+    '<a href="https://justrunme.com/cases/blastguard/">Case study</a> · '
+    '<a href="https://github.com/justrunme/blastguard-ai">GitHub</a>.</p></div>',
+    unsafe_allow_html=True,
+)
 st.caption("AI that can refuse, with proof.")
 
 with st.sidebar:

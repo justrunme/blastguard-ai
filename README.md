@@ -5,6 +5,8 @@
 
 **Live demo:** https://blastguard-ai.streamlit.app/ · **Repo:** https://github.com/justrunme/blastguard-ai
 
+**Project page:** https://justrunme.com/hackathons/#blastguard-ai · **All projects:** https://justrunme.com/projects/
+
 The demo sleeps when idle; if it shows a sleeping page, press the wake button, it starts in about a minute.
 
 ## Run in 5 minutes

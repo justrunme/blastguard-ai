@@ -70,6 +70,9 @@ def run_kubeconform(path: Path, timeout: int = 60) -> ValidatorResult:
         return ValidatorResult("kubeconform", "fail", issues)
     if errored:
         return ValidatorResult("kubeconform", "error", detail="; ".join(errored)[:300])
+    if p.returncode != 0:
+        return ValidatorResult("kubeconform", "error",
+                               detail=(p.stderr or p.stdout or f"exit {p.returncode}")[:300])
     return ValidatorResult("kubeconform", "pass", detail=json.dumps(data.get("summary", {})))
 
 

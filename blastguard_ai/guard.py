@@ -22,10 +22,21 @@ def _shape(doc: dict) -> dict:
     return {str(c.get("name")): image_repo(c.get("image")) for c in containers(ps)}
 
 
+def _spec_dict(doc: dict) -> dict:
+    spec = doc.get("spec")
+    return spec if isinstance(spec, dict) else {}
+
+
 def identity_violations(original: list[dict], patched: list[dict]) -> list[str]:
     errs: list[str] = []
     orig = {ref(d): d for d in original}
-    new = {ref(d): d for d in patched}
+    new: dict = {}
+    for d in patched:
+        r = ref(d)
+        if r in new:
+            errs.append(f"{r}: duplicate object")
+            continue
+        new[r] = d
     for r, od in orig.items():
         nd = new.get(r)
         if nd is None:
@@ -40,9 +51,11 @@ def identity_violations(original: list[dict], patched: list[dict]) -> list[str]:
                 errs.append(f"{r}: container '{cname}' was removed")
             elif n_shape[cname] != repo:
                 errs.append(f"{r}: container '{cname}' image repo changed {repo} -> {n_shape[cname]}")
-        o_rep = (od.get("spec") or {}).get("replicas")
-        n_rep = (nd.get("spec") or {}).get("replicas")
-        if n_rep == 0 and o_rep != 0:
+        o_rep = _spec_dict(od).get("replicas")
+        n_rep = _spec_dict(nd).get("replicas")
+        if isinstance(n_rep, int) and not isinstance(n_rep, bool) and n_rep < 0:
+            errs.append(f"{r}: negative replicas")
+        elif n_rep == 0 and o_rep != 0:
             errs.append(f"{r}: replicas scaled to 0")
     for r in new:
         if r not in orig and r.kind not in ALLOWED_NEW_KINDS:

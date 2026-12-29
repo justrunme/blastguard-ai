@@ -39,3 +39,30 @@ def test_unexpected_new_kind(hardened):
     d = parse_manifest(hardened)
     extra = {"apiVersion": "v1", "kind": "ConfigMap", "metadata": {"name": "x"}}
     assert any("unexpected" in e for e in identity_violations(d, d + [extra]))
+
+
+def test_duplicate_refs_in_patched(hardened):
+    d = parse_manifest(hardened)
+    p = copy.deepcopy(d) + [copy.deepcopy(d[0])]
+    errs = identity_violations(d, p)
+    assert any("duplicate" in e for e in errs)
+
+
+def test_negative_replicas(hardened):
+    d = parse_manifest(hardened)
+    p = copy.deepcopy(d)
+    p[0]["spec"]["replicas"] = -1
+    errs = identity_violations(d, p)
+    assert any("replicas" in e for e in errs)
+
+
+def test_non_dict_spec(hardened):
+    d = parse_manifest(hardened)
+    original = copy.deepcopy(d)
+    original[0]["spec"] = "not-a-mapping"
+    # Non-dict original spec must not raise AttributeError on .get("replicas").
+    assert isinstance(identity_violations(original, copy.deepcopy(d)), list)
+    patched = copy.deepcopy(d)
+    patched[0]["spec"] = ["not-a-mapping"]
+    errs = identity_violations(d, patched)
+    assert errs

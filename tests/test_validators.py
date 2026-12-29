@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pytest
 
 from blastguard_ai import validators
@@ -32,3 +34,29 @@ def test_kubeconform_real(tmp_path, hardened):
     assert r.status == "pass"
     f.write_text(hardened.replace("replicas: 2", "replicas: two"))
     assert validators.run_kubeconform(f).status == "fail"
+
+
+def _fake_kubeconform(monkeypatch, *, returncode, stdout, stderr=""):
+    monkeypatch.setattr(validators, "_find", lambda _: "/fake/kubeconform")
+    monkeypatch.setattr(
+        validators.subprocess, "run",
+        lambda *a, **k: SimpleNamespace(returncode=returncode, stdout=stdout, stderr=stderr),
+    )
+
+
+def test_kubeconform_nonzero_empty_stdout_is_error(monkeypatch, tmp_path):
+    _fake_kubeconform(monkeypatch, returncode=1, stdout="")
+    f = tmp_path / "m.yaml"
+    f.write_text("a: 1")
+    r = validators.run_kubeconform(f)
+    assert r.status == "error"
+    assert r.status != "pass"
+
+
+def test_kubeconform_nonzero_empty_json_is_error(monkeypatch, tmp_path):
+    _fake_kubeconform(monkeypatch, returncode=1, stdout="{}")
+    f = tmp_path / "m.yaml"
+    f.write_text("a: 1")
+    r = validators.run_kubeconform(f)
+    assert r.status == "error"
+    assert r.status != "pass"
